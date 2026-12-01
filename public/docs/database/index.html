@@ -42,7 +42,13 @@
 <p>Deleting an instance does not delete its database; delete it on its Database page first if you want it gone.</p>
 <p>The HTTP API reaches the same functions, see <a href="/docs/api/">api.md</a>.</p>
 <h2>Backups</h2>
-<p>The panel does not back up the database yet. Its files are in the data folder under <code>mariadb/data</code>; stop the database before copying them.</p>
+<p>The panel backs up all its databases once a day, while the servers keep running. The newest 14 backups are kept in the data folder under <code>database-backups</code>. The <strong>Database</strong> menu lists them; there you can also press <strong>Back up now</strong> and download a backup. Only owners and people who manage users can do that, because a backup holds every database.</p>
+<p>A backup on the same machine does not help when the disk fails, so copy backups somewhere else now and then. Databases you created by hand outside the panel are not included.</p>
+<p>To restore, stop the servers that use the database and load the file with the MariaDB client as <code>root</code>. The root password is in <code>~/.meowmarism-db.json</code>:</p>
+<pre><code>gunzip -c db-&lt;date&gt;.sql.gz | mariadb --protocol=tcp -h127.0.0.1 -P3307 -uroot -p</code></pre>
+<p>This replaces the tables in the backup. On a panel-installed MariaDB the client is in the data folder under <code>mariadb/server/bin</code>.</p>
+<h2>Memory</h2>
+<p>On hosts with 16 GB of memory or more, the database caches 512 MB, otherwise 128 MB. <code>MEOW_DB_BUFFER_MB</code> sets another size. It applies the next time the database starts.</p>
     </article>
     <div id="docsPager"></div>
   </main>
