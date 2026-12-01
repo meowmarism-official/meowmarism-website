@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<meta name="theme-color" content="#06090f">
+<link rel="canonical" href="https://meowmarism.melloo.me/docs/proxy/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="meowmarism">
+<meta property="og:title" content="Proxy and network - meowmarism docs">
+<meta property="og:description" content="Put several servers behind one Velocity proxy.">
+<meta property="og:url" content="https://meowmarism.melloo.me/docs/proxy/">
+<meta property="og:image" content="https://meowmarism.melloo.me/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="meowmarism">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Proxy and network - meowmarism docs">
+<meta name="twitter:description" content="Put several servers behind one Velocity proxy.">
+<meta name="twitter:image" content="https://meowmarism.melloo.me/assets/og.png">
+<title>Proxy and network - meowmarism docs</title>
+<meta name="description" content="Put several servers behind one Velocity proxy.">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/docs.css">
+</head>
+<body class="docs">
+<div class="docs-shell">
+  <aside class="docs-side" id="docsNav" aria-label="Documentation"></aside>
+  <main class="docs-main">
+    <article id="doc">
+<h1>Proxy and network</h1>
+<p>A Velocity proxy lets players join one address and move between several servers.</p>
+<h2>Set it up</h2>
+<ol><li>Create a server with the software <strong>Velocity</strong> and start it once, so it writes its configuration.</li><li>Create your Paper or Purpur servers (Minecraft 1.19 or newer) and start each once.</li><li>Open the proxy, then <strong>Network</strong>. Tick the servers and choose the <strong>entry server</strong>, where players join first.</li><li>Press <strong>Apply</strong> and restart what the panel lists.</li></ol>
+<p>Players now connect to the port of the proxy.</p>
+<h2>What the panel changes</h2>
+<p>On the proxy it writes the server list and switches on modern forwarding with a shared secret. On each linked server it sets up that secret, sets <code>online-mode=false</code> and makes the server listen on <code>127.0.0.1</code> only, so nobody can join it directly. Removing a server from the network undoes this.</p>
+<p>Fabric, Forge and NeoForge servers need a forwarding mod, which the panel does not set up.</p>
+<h2>Seeing the network</h2>
+<p>The proxy card in the server list shows the linked servers with a status dot, and the Network page shows the status of each. Servers you added to <code>velocity.toml</code> by hand that are not panel servers are not listed.</p>
+<h2>Forced hosts</h2>
+<p>Send players who join through a certain address straight to one server, for example <code>build.example.com</code> to your building server.</p>
+<h2>New servers from a template</h2>
+<p>Save a server as a template (Manage, Template). On the Network page of the proxy, press <strong>Add server</strong> next to the template. The new server is built and linked in one step, which is handy for more lobbies.</p>
+<h2>Stop order</h2>
+<p>If one proxy has to keep running longer than another, set it under <a href="/docs/instances/">Servers</a>, Start order.</p>
+    </article>
+    <div id="docsPager"></div>
+  </main>
+  <aside class="docs-toc" id="docsToc" aria-label="On this page"></aside>
+</div>
+<script src="/assets/header.js" defer></script>
+<script src="/assets/docs.js" defer></script>
+</body>
+</html>

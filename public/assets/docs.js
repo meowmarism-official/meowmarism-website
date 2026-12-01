@@ -17,6 +17,9 @@
     ] },
     { group: 'LITE', items: [
       { t: 'Startup, Java and limits', p: '/docs/startup/', for: 'lite' },
+      { t: 'Proxy and network', p: '/docs/proxy/', for: 'lite' },
+      { t: 'Database', p: '/docs/database/', for: 'lite' },
+      { t: 'HTTP API', p: '/docs/api/', for: 'lite' },
     ] },
     { group: 'PROFESSIONAL', items: [
       { t: 'Docker and limits', p: '/docs/docker/', for: 'pro' },

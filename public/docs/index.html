@@ -37,7 +37,7 @@
 
 <h2>How it works</h2>
 <p>One <strong>controller</strong> listens on a single port (8090 by default). It starts one small <strong>worker</strong> process per instance, and every instance is reachable through the controller under <code>/instance/&lt;name&gt;/</code>. The Minecraft servers themselves are separate processes that a worker starts and stops.</p>
-<p>Restarting the panel does not change a server's settings, and stopping a server never stops the panel. Everything is plain Node.js with no framework and no database, and nothing is loaded from a third party.</p>
+<p>Restarting the panel does not change a server's settings, and stopping a server never stops the panel. The panel is plain Node.js with no framework, and it needs no database to run.</p>
 
 <h2>Where to go next</h2>
 <div class="cards">
@@ -45,6 +45,8 @@
   <a class="card-link" href="/docs/instances/"><b>Instances</b><span>Server types, ports, Java, autostart, removing an instance.</span></a>
   <a class="card-link" href="/docs/mods/"><b>Mods and plugins</b><span>Search and install from Modrinth, keep everything updated.</span></a>
   <a class="card-link" href="/docs/accounts/"><b>Accounts and permissions</b><span>Give people exactly the access they need.</span></a>
+  <a class="card-link" href="/docs/proxy/"><b>Proxy and network</b><span>LITE: several servers behind one Velocity proxy.</span></a>
+  <a class="card-link" href="/docs/api/"><b>HTTP API</b><span>LITE: control the panel from scripts and bots.</span></a>
   <a class="card-link" href="/docs/https/"><b>HTTPS and internet access</b><span>Put the panel behind Caddy or nginx.</span></a>
   <a class="card-link" href="/docs/troubleshooting/"><b>Troubleshooting</b><span>Start does nothing, port in use, locked out.</span></a>
 </div>

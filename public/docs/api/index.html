@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<meta name="theme-color" content="#06090f">
+<link rel="canonical" href="https://meowmarism.melloo.me/docs/api/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="meowmarism">
+<meta property="og:title" content="HTTP API - meowmarism docs">
+<meta property="og:description" content="The optional REST API with tokens, events and webhooks.">
+<meta property="og:url" content="https://meowmarism.melloo.me/docs/api/">
+<meta property="og:image" content="https://meowmarism.melloo.me/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="meowmarism">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="HTTP API - meowmarism docs">
+<meta name="twitter:description" content="The optional REST API with tokens, events and webhooks.">
+<meta name="twitter:image" content="https://meowmarism.melloo.me/assets/og.png">
+<title>HTTP API - meowmarism docs</title>
+<meta name="description" content="The optional REST API with tokens, events and webhooks.">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/docs.css">
+</head>
+<body class="docs">
+<div class="docs-shell">
+  <aside class="docs-side" id="docsNav" aria-label="Documentation"></aside>
+  <main class="docs-main">
+    <article id="doc">
+<h1>HTTP API</h1>
+<p>An optional REST API for scripts, bots and dashboards. It is part of the panel and <strong>off by default</strong>.</p>
+<p>Switch it on under <strong>Update → Optional features → HTTP API</strong>. There you also create tokens and webhooks. Switching it off makes <code>/api/v1</code> answer 404 again; tokens and webhooks are kept.</p>
+<p>The API lives on the panel port under <code>/api/v1</code>. Every request needs a token:</p>
+<pre><code>curl -H &quot;Authorization: Bearer mmk_…&quot; https://panel.example.com/api/v1/instances</code></pre>
+<p>Use HTTPS when the panel is reachable from the internet; a token is a password.</p>
+<h2>Tokens</h2>
+<p>A token is shown once when it is created and only its hash is stored. Each token has</p>
+<ul><li><strong>scopes</strong>, what it may do (below),</li><li>optionally a list of <strong>instances</strong> it may touch (empty = all); other instances answer <code>404</code>,</li><li>optionally an <strong>expiry</strong>.</li></ul>
+<table><thead><tr><th>Scope</th><th>Allows</th></tr></thead><tbody><tr><td><code>read</code></td><td>status, players, metrics, diagnostics, settings</td></tr><tr><td><code>power</code></td><td>start, stop, restart, force-stop</td></tr><tr><td><code>console</code></td><td>read the console, send commands, say, tell, player actions, start a profile</td></tr><tr><td><code>settings</code></td><td>change settings (restart-only settings are queued until the next start)</td></tr><tr><td><code>backups</code></td><td>list and create backups</td></tr><tr><td><code>files</code></td><td>list and read files of an instance</td></tr><tr><td><code>events</code></td><td>event stream and webhooks</td></tr><tr><td><code>database</code></td><td>read and change databases (see Databases below)</td></tr><tr><td><code>mods</code></td><td>search, install, update and switch mods and plugins</td></tr><tr><td><code>instances</code></td><td>create, upgrade and delete instances, link servers to a proxy</td></tr></tbody></table>
+<p>Limits: 300 requests per minute per token; 20 failed logins per five minutes per address (<code>429</code>).</p>
+<h2>Responses</h2>
+<p>JSON. Errors look like <code>{ &quot;ok&quot;: false, &quot;error&quot;: &quot;…&quot; }</code> with <code>401</code> (no or bad token), <code>403</code> (missing scope), <code>404</code> (unknown endpoint or instance), <code>409</code> (the instance panel is not running), <code>429</code>, <code>502</code> (the instance panel did not answer).</p>
+<h2>Endpoints</h2>
+<p><code>:name</code> is the instance name.</p>
+<h3>Overview</h3>
+<table><thead><tr><th></th><th></th><th>Scope</th></tr></thead><tbody><tr><td><code>GET /api/v1</code></td><td>version, your scopes</td><td>any</td></tr><tr><td><code>GET /api/v1/instances</code></td><td>all instances with phase, TPS, players</td><td><code>read</code></td></tr><tr><td><code>GET /api/v1/instances/:name</code></td><td>one instance</td><td><code>read</code></td></tr><tr><td><code>GET /api/v1/instances/:name/players</code></td><td>online players</td><td><code>read</code></td></tr><tr><td><code>GET /api/v1/instances/:name/metrics</code></td><td>TPS, MSPT, tick times, lag, CPU, RAM, heap and GC</td><td><code>read</code></td></tr><tr><td><code>GET /api/v1/instances/:name/diagnostics</code></td><td>tick timing, lag warnings, JVM, profile state</td><td><code>read</code></td></tr></tbody></table>
+<p>An instance is <code>{ name, loader, mcVersion, port, panel: &quot;on&quot; | &quot;off&quot;, running, phase, tps, mspt, players, … }</code>. <code>phase</code> is <code>offline</code>, <code>starting</code>, <code>ready</code> or <code>stopping</code>.</p>
+<h3>Control</h3>
+<table><thead><tr><th></th><th>Body</th><th>Scope</th></tr></thead><tbody><tr><td><code>POST /api/v1/instances/:name/start</code></td><td></td><td><code>power</code></td></tr><tr><td><code>POST /api/v1/instances/:name/stop</code></td><td></td><td><code>power</code></td></tr><tr><td><code>POST /api/v1/instances/:name/restart</code></td><td></td><td><code>power</code></td></tr><tr><td><code>POST /api/v1/instances/:name/force-stop</code></td><td></td><td><code>power</code></td></tr></tbody></table>
+<h3>In-game commands</h3>
+<table><thead><tr><th></th><th>Body</th><th>Scope</th></tr></thead><tbody><tr><td><code>POST /api/v1/instances/:name/command</code></td><td><code>{ &quot;cmd&quot;: &quot;time set day&quot; }</code></td><td><code>console</code></td></tr><tr><td><code>POST /api/v1/instances/:name/say</code></td><td><code>{ &quot;message&quot;: &quot;Restart in 5 minutes&quot; }</code></td><td><code>console</code></td></tr><tr><td><code>POST /api/v1/instances/:name/players/:player/message</code></td><td><code>{ &quot;message&quot;: &quot;hi&quot; }</code> (runs <code>tell</code>)</td><td><code>console</code></td></tr><tr><td><code>POST /api/v1/instances/:name/players/:player/action</code></td><td><code>{ &quot;action&quot;: &quot;kick&quot;, &quot;reason&quot;: &quot;AFK&quot; }</code></td><td><code>console</code></td></tr><tr><td><code>GET /api/v1/instances/:name/console?lines=200</code></td><td>last console lines (max 1000)</td><td><code>console</code></td></tr></tbody></table>
+<p><code>command</code> takes one command on one line; a leading <code>/</code> is removed. Player actions: <code>kick</code>, <code>ban</code>, <code>pardon</code>, <code>op</code>, <code>deop</code>, <code>whitelist-add</code>, <code>whitelist-remove</code>, <code>kill</code>, <code>heal</code>, <code>feed</code>, <code>clear-effects</code> and <code>gamemode</code> (with <code>&quot;value&quot;: &quot;survival&quot; | &quot;creative&quot; | &quot;adventure&quot; | &quot;spectator&quot;</code>). They also work for players that are offline.</p>
+<h3>Settings, backups, files</h3>
+<table><thead><tr><th></th><th>Scope</th></tr></thead><tbody><tr><td><code>GET /api/v1/instances/:name/settings</code></td><td><code>read</code></td></tr><tr><td><code>POST /api/v1/instances/:name/settings</code> with <code>{ &quot;settings&quot;: { &quot;max-players&quot;: 40 } }</code></td><td><code>settings</code></td></tr><tr><td><code>GET /api/v1/instances/:name/backups</code></td><td><code>backups</code></td></tr><tr><td><code>POST /api/v1/instances/:name/backups</code> (starts a backup, <code>202</code>)</td><td><code>backups</code></td></tr><tr><td><code>GET /api/v1/instances/:name/files?path=config</code></td><td><code>files</code></td></tr><tr><td><code>GET /api/v1/instances/:name/files/content?path=server.properties</code></td><td><code>files</code></td></tr><tr><td><code>POST /api/v1/instances/:name/diagnostics/profile</code> with <code>{ &quot;seconds&quot;: 10 }</code></td><td><code>console</code></td></tr></tbody></table>
+<p><code>GET /api/v1/instances/:name/config</code> and <code>POST</code> (scope <code>settings</code>) read and change the startup configuration: <code>ramMinMB</code>, <code>ramMaxMB</code>, <code>jvmPreset</code> (<code>default</code> or <code>aikar</code>), <code>cpuCores</code>, <code>hardMemLimitMB</code>, <code>autoStart</code>, and the automation values such as <code>crashAutoRestartEnabled</code>. <code>extraJvmArgs</code> and <code>javaPath</code> also need the <code>files</code> scope, because they decide what code the server starts with. The changes apply the next time the server starts.</p>
+<p>A setting that needs a restart is not written while the server runs. The answer lists it under <code>queued</code>; it is applied before the next start.</p>
+<h3>Instances</h3>
+<p>Scope <code>instances</code>. Creating an instance needs a token that is not limited to instances; the other calls only reach the instances of the token.</p>
+<table><thead><tr><th></th><th>Body</th><th></th></tr></thead><tbody><tr><td><code>GET /api/v1/versions?loader=paper[&amp;mc=1.21.1]</code></td><td></td><td>Versions you can pick: without <code>mc</code> the Minecraft versions, with <code>mc</code> the loader versions. Loaders: <code>vanilla</code>, <code>paper</code>, <code>purpur</code>, <code>velocity</code>, <code>fabric</code>, <code>forge</code>, <code>neoforge</code></td></tr><tr><td><code>POST /api/v1/instances</code></td><td><code>{ &quot;name&quot;, &quot;loader&quot;, &quot;mcVersion&quot;, &quot;loaderVersion?&quot;, &quot;port?&quot;, &quot;ramMB?&quot;, &quot;autoStart?&quot; }</code></td><td>Starts building (<code>202</code>). Paper, Purpur, Vanilla and Velocity need no <code>loaderVersion</code>; for Velocity <code>mcVersion</code> is the Velocity version. A name that is taken gets a number. Also accepts <code>&quot;modpack&quot;: { &quot;versionId&quot; }</code> instead of loader and version</td></tr><tr><td><code>GET /api/v1/creation</code></td><td></td><td>Progress of the build: <code>phase</code>, <code>progress</code>, <code>lines</code>, <code>done</code>, <code>error</code>. Only one instance is built at a time (<code>409</code> otherwise)</td></tr><tr><td><code>DELETE /api/v1/instances/:name</code></td><td><code>{ &quot;confirm&quot;: &quot;&lt;name&gt;&quot;, &quot;files?&quot;: true, &quot;backups?&quot;: true }</code></td><td>Removes it from the panel; <code>files</code> also deletes its folder with the world. The server must be stopped</td></tr><tr><td><code>GET /api/v1/instances/:name/software</code></td><td></td><td>Installed version and the state of a running upgrade</td></tr><tr><td><code>POST /api/v1/instances/:name/software</code></td><td><code>{ &quot;mcVersion&quot;, &quot;loaderVersion?&quot;, &quot;allowDowngrade?&quot; }</code></td><td>Changes the Minecraft or loader version with a backup first. The server must be stopped</td></tr><tr><td><code>POST /api/v1/instances/:name/software/rollback</code></td><td><code>{ &quot;restoreWorld?&quot;: true }</code></td><td>Goes back to the version before the last upgrade</td></tr><tr><td><code>GET /api/v1/templates</code></td><td></td><td>Saved templates</td></tr><tr><td><code>POST /api/v1/instances/:name/template</code></td><td><code>{ &quot;name&quot;, &quot;includeWorld?&quot;: true, &quot;description?&quot; }</code></td><td>Saves a stopped instance as a template: software, plugins or mods, configs and, unless <code>includeWorld</code> is false, the world</td></tr><tr><td><code>DELETE /api/v1/templates/:name</code></td><td></td><td>Deletes a template; servers built from it stay. Needs a token without instance limits</td></tr><tr><td><code>POST /api/v1/instances</code> with <code>{ &quot;template&quot;, &quot;name&quot;, &quot;proxy?&quot;, &quot;entry?&quot;, &quot;port?&quot;, &quot;ramMB?&quot; }</code></td><td></td><td>Builds a server from a template, without any download. With <code>proxy</code> (the name of a Velocity instance) it is also linked to that network; <code>entry</code> makes it the entry server. The finished build reports what to restart under <code>link</code> in <code>GET /api/v1/creation</code></td></tr><tr><td><code>GET /api/v1/instances/:name/dependencies</code></td><td></td><td>The instances this one needs to be running</td></tr><tr><td><code>POST /api/v1/instances/:name/dependencies</code></td><td><code>{ &quot;dependsOn&quot;: [&quot;Standby&quot;] }</code></td><td>Sets them. They start before this instance and stop after it, also when the panel is updated: dependents are stopped first and each group has to be down before the next one is stopped; on the way up each group has to be ready first. Loops are refused</td></tr><tr><td><code>GET /api/v1/instances/:name/network</code></td><td></td><td>A proxy: which servers are behind it, the entry server, forced hosts</td></tr><tr><td><code>POST /api/v1/instances/:name/network</code></td><td><code>{ &quot;servers&quot;: [&quot;Hub&quot;], &quot;tryOrder&quot;: [&quot;Hub&quot;], &quot;forcedHosts&quot;: { &quot;play.example.com&quot;: [&quot;Hub&quot;] } }</code></td><td>Links Paper and Purpur servers (1.19+) to a proxy and sets up secure forwarding on both sides. The answer lists what needs a restart and what failed</td></tr></tbody></table>
+<h3>Mods and plugins</h3>
+<p>Scope <code>mods</code>. The instance panel has to be running. Paper, Purpur and Velocity use plugins, the others mods.</p>
+<table><tbody><tr><td><code>GET /api/v1/instances/:name/mods</code></td><td>installed and disabled files</td></tr><tr><td><code>GET /api/v1/instances/:name/mods/search?q=sodium&amp;kind=mod</code></td><td>search Modrinth for what fits this server (<code>kind</code>: mod, datapack, resourcepack, shader, modpack)</td></tr><tr><td><code>GET /api/v1/instances/:name/mods/versions?project=&lt;id&gt;</code></td><td>versions of a project that fit</td></tr><tr><td><code>POST /api/v1/instances/:name/mods/install</code> with <code>{ &quot;projectId&quot;, &quot;versionId?&quot;, &quot;kind?&quot; }</code></td><td>install it with its required dependencies</td></tr><tr><td><code>POST /api/v1/instances/:name/mods/toggle</code> with <code>{ &quot;name&quot;: &quot;a.jar&quot;, &quot;enable&quot;: false }</code></td><td>enable or disable a file</td></tr><tr><td><code>GET /api/v1/instances/:name/mods/updates</code>, <code>POST .../mods/update</code> with <code>{ &quot;all&quot;: true }</code></td><td>list and apply updates</td></tr></tbody></table>
+<p>A new or changed mod takes effect after the next restart.</p>
+<h3>Databases</h3>
+<p>Needs the database feature (see <a href="/docs/database/">database.md</a>). A token with the <code>database</code> scope reaches the database of each server it may access. The network database also needs a token that is not limited to instances.</p>
+<table><tbody><tr><td><code>GET /api/v1/database</code></td><td>state of the database engine</td></tr><tr><td><code>GET /api/v1/instances/:name/database</code></td><td>exists, connection details, table names</td></tr><tr><td><code>POST /api/v1/instances/:name/database/create</code></td><td>create the database of this server</td></tr><tr><td><code>GET /api/v1/instances/:name/database/tables/:table?limit=50&amp;offset=0</code></td><td>columns, primary key, total and a page of rows (at most 500)</td></tr><tr><td><code>POST .../database/tables</code> with <code>{ &quot;name&quot;, &quot;columns&quot;: [{ &quot;name&quot;, &quot;type&quot;, &quot;size?&quot;, &quot;nullable?&quot;, &quot;autoIncrement?&quot;, &quot;default?&quot; }], &quot;primaryKey&quot;: [] }</code></td><td>create a table</td></tr><tr><td><code>DELETE .../database/tables/:table</code></td><td>delete a table</td></tr><tr><td><code>POST .../database/tables/:table/columns</code>, <code>DELETE .../columns/:column</code></td><td>add or delete a column</td></tr><tr><td><code>POST .../database/tables/:table/rows</code> with <code>{ &quot;values&quot;: {} }</code></td><td>insert a row</td></tr><tr><td><code>PATCH .../database/tables/:table/rows</code> with <code>{ &quot;key&quot;: {}, &quot;values&quot;: {} }</code></td><td>change the row with that primary key</td></tr><tr><td><code>DELETE .../database/tables/:table/rows</code> with <code>{ &quot;key&quot;: {} }</code></td><td>delete that row</td></tr><tr><td><code>POST .../database/query</code> with <code>{ &quot;sql&quot;: &quot;SELECT ...&quot; }</code></td><td>run one SQL statement (at most 1000 rows come back)</td></tr><tr><td><code>POST .../database/reset-password</code>, <code>DELETE .../database</code></td><td>new password, delete the database</td></tr></tbody></table>
+<p>The same routes exist below <code>/api/v1/database/shared</code> for the network database. Everything runs as the database&#39;s own user, so a statement can never reach another database.</p>
+<h3>Events and webhooks</h3>
+<p><code>GET /api/v1/events</code> is a Server-Sent Events stream (<code>events</code> scope). Reconnect with <code>Last-Event-ID</code> (or <code>?since=&lt;id&gt;</code>) to get what you missed (the last 200 events are kept).</p>
+<table><thead><tr><th>Event</th><th>When</th></tr></thead><tbody><tr><td><code>server.starting</code></td><td>the server process was started</td></tr><tr><td><code>server.ready</code></td><td>the server accepts players</td></tr><tr><td><code>server.stopping</code></td><td>a stop began</td></tr><tr><td><code>server.stopped</code></td><td>the server is down</td></tr><tr><td><code>server.crashed</code></td><td>the server died without a stop</td></tr><tr><td><code>server.lag</code></td><td>the server reported &quot;Can&#39;t keep up&quot;, with <code>delayMs</code> and <code>ticksBehind</code></td></tr></tbody></table>
+<pre><code>id: 12
+event: server.ready
+data: {&quot;id&quot;:12,&quot;at&quot;:1768650000000,&quot;type&quot;:&quot;server.ready&quot;,&quot;instance&quot;:&quot;survival&quot;}</code></pre>
+<p>Webhooks receive the events of every instance, so managing them needs a token that is not limited to instances.</p>
+<p>Webhooks send the same JSON as a <code>POST</code>:</p>
+<table><thead><tr><th></th><th>Body</th><th>Scope</th></tr></thead><tbody><tr><td><code>GET /api/v1/webhooks</code></td><td></td><td><code>events</code></td></tr><tr><td><code>POST /api/v1/webhooks</code></td><td><code>{ &quot;url&quot;: &quot;https://…&quot;, &quot;events&quot;: [&quot;server.crashed&quot;], &quot;name&quot;: &quot;chat&quot; }</code></td><td><code>events</code></td></tr><tr><td><code>POST /api/v1/webhooks/:id/test</code></td><td></td><td><code>events</code></td></tr><tr><td><code>DELETE /api/v1/webhooks/:id</code></td><td></td><td><code>events</code></td></tr></tbody></table>
+<p><code>events</code> empty means all events. The response of <code>POST /webhooks</code> contains the signing <code>secret</code> once.</p>
+<p>Each delivery has these headers:</p>
+<pre><code>X-Meowmarism-Event: server.ready
+X-Meowmarism-Delivery: &lt;random id&gt;
+X-Meowmarism-Timestamp: &lt;unix seconds&gt;
+X-Meowmarism-Signature: sha256=&lt;hex&gt;</code></pre>
+<p>The signature is <code>HMAC-SHA256(secret, &quot;&lt;timestamp&gt;.&lt;raw body&gt;&quot;)</code>. Check it, and reject old timestamps, before you trust a request. A delivery is retried twice (after 1 s and 5 s) when your server does not answer with 2xx; redirects are not followed. Webhook URLs may point into your local network.</p>
+<h2>Examples</h2>
+<p>Restart nightly from cron:</p>
+<pre><code>curl -X POST -H &quot;Authorization: Bearer $TOKEN&quot; https://panel/api/v1/instances/survival/restart</code></pre>
+<p>Warn players, then restart:</p>
+<pre><code>curl -X POST -H &quot;Authorization: Bearer $TOKEN&quot; -H &quot;Content-Type: application/json&quot; \
+  -d &#39;{&quot;message&quot;:&quot;Restart in 1 minute&quot;}&#39; https://panel/api/v1/instances/survival/say</code></pre>
+<p>Verify a webhook in Node.js:</p>
+<pre><code>const crypto = require(&#39;crypto&#39;);
+function valid(secret, timestamp, rawBody, header) {
+  const expected = &#39;sha256=&#39; + crypto.createHmac(&#39;sha256&#39;, secret).update(`${timestamp}.${rawBody}`).digest(&#39;hex&#39;);
+  return header.length === expected.length &amp;&amp; crypto.timingSafeEqual(Buffer.from(header), Buffer.from(expected));
+}</code></pre>
+    </article>
+    <div id="docsPager"></div>
+  </main>
+  <aside class="docs-toc" id="docsToc" aria-label="On this page"></aside>
+</div>
+<script src="/assets/header.js" defer></script>
+<script src="/assets/docs.js" defer></script>
+</body>
+</html>

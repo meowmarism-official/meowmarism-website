@@ -47,6 +47,12 @@
 <h2>The update stops my servers</h2>
 <p>meowmarism recommends stopping all servers before an update. If you continue anyway, the panel stops the running servers, waits until they have saved and shut down, installs the update and starts them again. Choose <strong>Cancel</strong> to stop the update. See <a href="/docs/updating/">Updating meowmarism</a>.</p>
 
+<h2>The panel of a server is not reachable</h2>
+<p>The API answers <em>the instance panel did not answer</em>, or lists the panel as <code>unreachable</code>. Wait a short moment after an update. If it stays that way, check <code>journalctl -u meowmarism</code>. A Minecraft process left over from before can keep its port busy: stop it, then start the server from the panel.</p>
+
+<h2>Linking to a proxy fails</h2>
+<p>Start the proxy and each server once before linking them. Only Paper and Purpur 1.19 or newer can be linked. Restart everything the panel lists after <strong>Apply</strong>.</p>
+
 <h2>I cannot reach the panel from another computer</h2>
 <ul>
 <li>Check that the port (8090) is open in the firewall.</li>

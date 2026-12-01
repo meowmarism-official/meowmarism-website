@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<meta name="theme-color" content="#06090f">
+<link rel="canonical" href="https://meowmarism.melloo.me/docs/database/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="meowmarism">
+<meta property="og:title" content="Database - meowmarism docs">
+<meta property="og:description" content="An optional MariaDB the panel installs and runs for your servers.">
+<meta property="og:url" content="https://meowmarism.melloo.me/docs/database/">
+<meta property="og:image" content="https://meowmarism.melloo.me/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="meowmarism">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Database - meowmarism docs">
+<meta name="twitter:description" content="An optional MariaDB the panel installs and runs for your servers.">
+<meta name="twitter:image" content="https://meowmarism.melloo.me/assets/og.png">
+<title>Database - meowmarism docs</title>
+<meta name="description" content="An optional MariaDB the panel installs and runs for your servers.">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/docs.css">
+</head>
+<body class="docs">
+<div class="docs-shell">
+  <aside class="docs-side" id="docsNav" aria-label="Documentation"></aside>
+  <main class="docs-main">
+    <article id="doc">
+<h1>Database</h1>
+<p>An optional MariaDB that the panel installs and runs for you. It is <strong>off by default</strong>.</p>
+<p>Switch it on under <strong>Update → Optional features → Database</strong>. The panel downloads MariaDB (about 360 MB, checked against its published SHA-256) into its data folder, creates the storage and starts it. On hosts where it cannot download MariaDB (anything but Linux on x86_64), install <code>mariadb-server</code> with your package manager; the panel then runs its own copy of it with its own data folder.</p>
+<ul><li>It listens on <strong>127.0.0.1 only</strong>, port 3307 (<code>MEOW_DB_PORT</code> changes it). Only programs on the same machine can connect.</li><li>The panel keeps one internal account. Every database gets its own user with rights on that database only.</li><li>Once MariaDB is installed and the feature is on, it stays on and cannot be switched off.</li></ul>
+<h2>Two kinds of databases</h2>
+<ul><li><strong>One per server</strong>, <code>srv_&lt;instance&gt;</code>: open the <strong>Database</strong> page of an instance and create it. Only people who may change that instance&#39;s settings see it.</li><li><strong>One for the whole network</strong>, <code>network</code>: shared by every server, the right place for data several servers use. Only owners reach it. On an instance&#39;s Database page, switch to <strong>Whole network</strong>.</li></ul>
+<p>Each page shows host, port, database, user, password and a JDBC URL to give to a plugin that needs a database. <strong>New password</strong> replaces it; programs using the old one lose access until you update them.</p>
+<h2>What you can do</h2>
+<p>The <strong>Database</strong> menu of the panel (owners) lists every database with its size and opens any of them. It and the API menu only show while the feature is switched on.</p>
+<p>Create databases, create tables (column types, size, required, default, auto-increment, primary key), add and delete columns, browse rows page by page, add, edit and delete rows, and run SQL. Rows can only be edited in tables that have a primary key.</p>
+<p>Deleting an instance does not delete its database; delete it on its Database page first if you want it gone.</p>
+<p>The HTTP API reaches the same functions, see <a href="/docs/api/">api.md</a>.</p>
+<h2>Backups</h2>
+<p>The panel does not back up the database yet. Its files are in the data folder under <code>mariadb/data</code>; stop the database before copying them.</p>
+    </article>
+    <div id="docsPager"></div>
+  </main>
+  <aside class="docs-toc" id="docsToc" aria-label="On this page"></aside>
+</div>
+<script src="/assets/header.js" defer></script>
+<script src="/assets/docs.js" defer></script>
+</body>
+</html>

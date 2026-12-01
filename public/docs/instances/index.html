@@ -42,6 +42,7 @@
 <tr><td>Fabric</td><td>You pick the loader version.</td></tr>
 <tr><td>Forge</td><td>You pick the loader version. The installer runs for you.</td></tr>
 <tr><td>NeoForge</td><td>You pick the loader version. The installer runs for you.</td></tr>
+<tr><td>Velocity (LITE)</td><td>A proxy, see <a href="/docs/proxy/">Proxy and network</a>. Uses plugins.</td></tr>
 </tbody>
 </table>
 
@@ -73,6 +74,15 @@
 
 <h2>Managing an instance</h2>
 <p>The <strong>Manage</strong> page inside an instance holds everything about the instance itself: startup options (memory, JVM flags, Java, CPU and RAM limits, autostart), the server software card for upgrades, and the danger zone.</p>
+
+<h2>Categories (LITE)</h2>
+<p>Press the <strong>&#9776;</strong> button on a server card and enter a name. Servers with the same name are grouped, and you can open and close each group. Leave the name empty to remove it. This needs the settings permission.</p>
+
+<h2>Start order (LITE)</h2>
+<p>On <strong>Manage</strong>, the Start order card sets which servers an instance needs. Those start before it and stop after it, also when the panel is updated.</p>
+
+<h2>Templates (LITE)</h2>
+<p>The Template card on <strong>Manage</strong> saves a stopped server with its software, plugins or mods, configs and, if you want, the world. Build new servers from it on the Network page of a <a href="/docs/proxy/">proxy</a> or with the <a href="/docs/api/">HTTP API</a>.</p>
 
 <h2>Deleting an instance</h2>
 <p>Open <strong>Manage</strong> and use <strong>Delete instance...</strong> in the danger zone. This removes the instance from the panel and deletes its folder with the world, mods and configuration. You must type the instance name to confirm, and you can choose to delete its backups too. The Minecraft server has to be stopped first.</p>

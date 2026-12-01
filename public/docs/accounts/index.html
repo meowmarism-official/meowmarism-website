@@ -69,9 +69,12 @@
 <h2>Rules</h2>
 <ul>
 <li>An account with <em>manage users</em> can only be changed by the owner.</li>
-<li>An administrator cannot hand out the right to manage users.</li>
+<li>Only the owner can hand out the right to manage users.</li>
+<li>In LITE, a member who manages users can only give rights they have themselves.</li>
 <li>The controller checks every request, and each worker checks it again, so a change on one side cannot bypass the other.</li>
 </ul>
+
+<div class="callout warn"><b>Important</b><p>In LITE, servers run as the same system user as the panel. The files, mods and settings permissions let someone make a server run their own code, so treat them like administrator access to the machine. Run the panel under a user without sudo.</p></div>
 
 <h2>Login protection</h2>
 <p>Failed logins are throttled per IP address and username: after three failures the wait grows (5 seconds, 10, 20 and so on, up to 15 minutes), and 20 failures from one IP in ten minutes lock that IP for 15 minutes. While locked, even the right password is refused until the time is up. Sessions survive panel restarts and updates.</p>
